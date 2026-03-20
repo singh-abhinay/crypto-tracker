@@ -1,4 +1,9 @@
-import React, { useState } from "react";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { getTopGainerAndLooser } from "../features/crypto/cryptoThunks";
+import { AppContext } from "../context/AppContext";
+import { useContext } from "react";
+
 import {
   LineChart,
   Line,
@@ -19,8 +24,21 @@ const chartData = [
 const durations = ["1h", "24h", "7d", "14d", "30d", "60d", "1y"];
 
 export default function TopMovers() {
-  const [selectedDuration, setSelectedDuration] = useState("24h");
+  const { selectedDuration, setSelectedDuration } = useContext(AppContext);
+  const dispatch = useDispatch();
+  const { topGainerLooser, loading } = useSelector((state) => state.crypto);
 
+  useEffect(() => {
+    dispatch(getTopGainerAndLooser());
+  }, [dispatch, selectedDuration]);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center py-10">
+        <p className="text-gray-400">Loading...</p>
+      </div>
+    );
+  }
   return (
     <div className="bg-gray-900 text-white py-10">
       <div className="max-w-7xl mx-auto px-4">
@@ -57,38 +75,25 @@ export default function TopMovers() {
 
             <table className="w-full text-sm">
               <tbody className="divide-y divide-gray-700">
-                <tr className="hover:bg-gray-700">
-                  <td className="py-3 flex items-center gap-2">
-                    <img
-                      src="https://assets.coingecko.com/coins/images/4128/large/solana.png"
-                      className="w-5 h-5"
-                    />
-                    SOL
-                  </td>
-                  <td className="text-right text-green-400">+6.8%</td>
-                </tr>
-
-                <tr className="hover:bg-gray-700">
-                  <td className="py-3 flex items-center gap-2">
-                    <img
-                      src="https://assets.coingecko.com/coins/images/12559/large/avalanche.png"
-                      className="w-5 h-5"
-                    />
-                    AVAX
-                  </td>
-                  <td className="text-right text-green-400">+5.1%</td>
-                </tr>
-
-                <tr className="hover:bg-gray-700">
-                  <td className="py-3 flex items-center gap-2">
-                    <img
-                      src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png"
-                      className="w-5 h-5"
-                    />
-                    BTC
-                  </td>
-                  <td className="text-right text-green-400">+4.5%</td>
-                </tr>
+                {topGainerLooser.length > 0 ? (
+                  topGainerLooser.top_gainers.map((coin) => (
+                    <tr key={coin.id} className="hover:bg-gray-700">
+                      <td className="py-3 flex items-center gap-2">
+                        <img src={coin.image} className="w-5 h-5" />
+                        {coin.symbol.toUpperCase()}
+                      </td>
+                      <td className="text-right text-green-400">
+                        +{coin.usd_24h_change.toFixed(2)}%
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td className="py-3 text-center text-gray-400" colSpan={2}>
+                      No data available for the selected duration for Gainers.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -101,38 +106,25 @@ export default function TopMovers() {
 
             <table className="w-full text-sm">
               <tbody className="divide-y divide-gray-700">
-                <tr className="hover:bg-gray-700">
-                  <td className="py-3 flex items-center gap-2">
-                    <img
-                      src="https://assets.coingecko.com/coins/images/975/large/cardano.png"
-                      className="w-5 h-5"
-                    />
-                    ADA
-                  </td>
-                  <td className="text-right text-red-400">-3.5%</td>
-                </tr>
-
-                <tr className="hover:bg-gray-700">
-                  <td className="py-3 flex items-center gap-2">
-                    <img
-                      src="https://assets.coingecko.com/coins/images/44/large/xrp-symbol-white-128.png"
-                      className="w-5 h-5"
-                    />
-                    XRP
-                  </td>
-                  <td className="text-right text-red-400">-2.8%</td>
-                </tr>
-
-                <tr className="hover:bg-gray-700">
-                  <td className="py-3 flex items-center gap-2">
-                    <img
-                      src="https://assets.coingecko.com/coins/images/5/large/dogecoin.png"
-                      className="w-5 h-5"
-                    />
-                    DOGE
-                  </td>
-                  <td className="text-right text-red-400">-2.2%</td>
-                </tr>
+                {topGainerLooser.length > 0 ? (
+                  topGainerLooser.top_gainers.map((coin) => (
+                    <tr key={coin.id} className="hover:bg-gray-700">
+                      <td className="py-3 flex items-center gap-2">
+                        <img src={coin.image} className="w-5 h-5" />
+                        {coin.symbol.toUpperCase()}
+                      </td>
+                      <td className="text-right text-green-400">
+                        +{coin.usd_24h_change.toFixed(2)}%
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td className="py-3 text-center text-gray-400" colSpan={2}>
+                      No data available for the selected duration for loosers.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

@@ -6,14 +6,18 @@ import {
   MenuButton,
   MenuItem,
   MenuItems,
+  Switch,
 } from "@headlessui/react";
 import { Bars3Icon, BellIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { Link } from "react-router-dom";
+import { useContext } from "react";
+import { AppContext } from "../context/AppContext";
 
 const navigation = [
-  { name: "Home", href: "#", current: true },
-  { name: "Markets", href: "#", current: false },
-  { name: "Portfolio", href: "#", current: false },
-  { name: "Watchlist", href: "#", current: false },
+  { name: "Home", href: "/", current: true },
+  { name: "Markets", href: "/market", current: false },
+  { name: "Portfolio", href: "/portfolio", current: false },
+  { name: "Watchlist", href: "/watchlist", current: false },
 ];
 
 function classNames(...classes) {
@@ -21,6 +25,7 @@ function classNames(...classes) {
 }
 
 export default function Navbar() {
+  const { theme, setTheme } = useContext(AppContext);
   return (
     <Disclosure as="nav" className="relative bg-gray-800">
       <div className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
@@ -51,10 +56,9 @@ export default function Navbar() {
             <div className="hidden sm:ml-6 sm:block">
               <div className="flex space-x-4">
                 {navigation.map((item) => (
-                  <a
+                  <Link
                     key={item.name}
-                    href={item.href}
-                    aria-current={item.current ? "page" : undefined}
+                    to={item.href}
                     className={classNames(
                       item.current
                         ? "bg-gray-900 text-white"
@@ -63,7 +67,7 @@ export default function Navbar() {
                     )}
                   >
                     {item.name}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>

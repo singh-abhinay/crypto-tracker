@@ -4,6 +4,9 @@ import "react-toastify/dist/ReactToastify.css";
 import Providers from "./providers/Providers";
 import Layout from "./layout/Layout";
 import Homepage from "./pages/Homepage";
+import Markets from "./pages/Markets";
+import Watchlist from "./pages/Watchlist";
+import Portfolio from "./pages/Portfolio";
 
 function App() {
   return (
@@ -12,6 +15,9 @@ function App() {
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<Homepage />} />
+            <Route path="/market" element={<Markets />} />
+            <Route path="/portfolio" element={<Portfolio />} />
+            <Route path="/watchlist" element={<Watchlist />} />
           </Route>
         </Routes>
         <ToastContainer position="top-right" autoClose={2000} />

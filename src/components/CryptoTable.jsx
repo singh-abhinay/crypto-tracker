@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getCoins } from "../features/crypto/cryptoThunks";
+import {
+  addToWatchlist,
+  removeFromWatchlist,
+} from "../features/crypto/cryptoSlice";
 
 const CryptoTable = () => {
   const dispatch = useDispatch();
-  const { coins, loading } = useSelector((state) => state.crypto);
+  const { coins, loading, watchlist } = useSelector((state) => state.crypto);
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const coinsPerPage = 10;
 
   useEffect(() => {
     dispatch(getCoins());
@@ -14,6 +20,7 @@ const CryptoTable = () => {
 
   const searchCryptoCoin = (e) => {
     setSearchTerm(e.target.value);
+    setCurrentPage(1);
   };
 
   const filteredCoins = coins.filter((coin) => {
@@ -24,6 +31,25 @@ const CryptoTable = () => {
       coin.symbol.toLowerCase().includes(term)
     );
   });
+
+  const indexOfLastCoin = currentPage * coinsPerPage;
+  const indexOfFirstCoin = indexOfLastCoin - coinsPerPage;
+
+  const currentCoins = filteredCoins.slice(indexOfFirstCoin, indexOfLastCoin);
+
+  const totalPages = Math.ceil(filteredCoins.length / coinsPerPage);
+
+  const isInWatchlist = (coinId) => {
+    return watchlist.some((item) => item.id === coinId);
+  };
+
+  const handleWatchlist = (coin) => {
+    if (isInWatchlist(coin.id)) {
+      dispatch(removeFromWatchlist(coin.id));
+    } else {
+      dispatch(addToWatchlist(coin));
+    }
+  };
 
   if (loading) {
     return (
@@ -71,9 +97,11 @@ const CryptoTable = () => {
                   </td>
                 </tr>
               ) : (
-                filteredCoins.map((coin, index) => (
+                currentCoins.map((coin, index) => (
                   <tr key={coin.id} className="hover:bg-gray-700 transition">
-                    <td className="px-3 md:px-6 py-3">{index + 1}</td>
+                    <td className="px-3 md:px-6 py-3">
+                      {indexOfFirstCoin + index + 1}
+                    </td>
 
                     <td className="px-3 md:px-6 py-3">
                       <div className="flex items-center gap-3">
@@ -109,13 +137,58 @@ const CryptoTable = () => {
                       ${coin.market_cap.toLocaleString()}
                     </td>
 
-                    <td className="px-3 md:px-6 py-3 cursor-pointer">⭐</td>
+                    <td
+                      className="px-3 md:px-6 py-3 cursor-pointer text-xl"
+                      onClick={() => handleWatchlist(coin)}
+                    >
+                      {isInWatchlist(coin.id) ? "⭐" : "☆"}
+                    </td>
                   </tr>
                 ))
               )}
             </tbody>
           </table>
         </div>
+
+        {filteredCoins.length > 0 && (
+          <>
+            <div className="flex justify-center items-center gap-4 mt-6">
+              <button
+                onClick={() => setCurrentPage((prev) => prev - 1)}
+                disabled={currentPage === 1}
+                className="px-4 py-2 bg-gray-700 rounded disabled:opacity-50"
+              >
+                Prev
+              </button>
+
+              <span className="text-gray-300">
+                Page {currentPage} of {totalPages}
+              </span>
+
+              <button
+                onClick={() => setCurrentPage((prev) => prev + 1)}
+                disabled={currentPage === totalPages}
+                className="px-4 py-2 bg-gray-700 rounded disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+
+            <div className="flex justify-center mt-4 gap-2 flex-wrap">
+              {[...Array(totalPages)].map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setCurrentPage(i + 1)}
+                  className={`px-3 py-1 rounded ${
+                    currentPage === i + 1 ? "bg-green-500" : "bg-gray-700"
+                  }`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

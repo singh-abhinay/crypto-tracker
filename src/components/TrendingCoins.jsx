@@ -1,7 +1,7 @@
 import { useEffect, useContext } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getTrending } from "../features/crypto/cryptoThunks";
-//import { AppContext } from "../context/AppContext";
+import { AppContext } from "../context/AppContext";
 import { setTrendingCoin } from "../features/crypto/cryptoSlice";
 
 export default function TrendingCoins() {

@@ -22,16 +22,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/market" className="hover:text-white">
-                  Markets
-                </Link>
-              </li>
-              <li>
-                <Link to="/portfolio" className="hover:text-white">
-                  Portfolio
-                </Link>
-              </li>
-              <li>
                 <Link to="/watchlist" className="hover:text-white">
                   Watchlist
                 </Link>
